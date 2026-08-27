@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Scripture Memory Trainer</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <div class="max-w-xl w-full bg-white rounded-3xl shadow-xl p-8 space-y-6 border-2 border-amber-200">
+
+        <!-- Title -->
+
+        <div class="border-b border-amber-100 pb-4">
+
+            <h1 class="text-2xl font-bold text-amber-900">
+                Scripture Memory Trainer
+            </h1>
+
+            <p class="text-xs text-amber-700/80 mt-1">
+                <strong>How to use:</strong>
+                Review Scripture from memory, check your answer,
+                then grade how well you remembered it.
+            </p>
+
+        </div>
+
+
+        <!-- Current date -->
+
+        <div class="flex justify-between items-center bg-amber-50/50 p-3 rounded-2xl border border-amber-100">
+
+            <div>
+
+                <span class="text-xs text-amber-800/70 block">
+                    Current Date
+                </span>
+
+                <span class="font-bold text-amber-900 text-sm">
+                    {{ current_date.strftime("%Y-%m-%d") }}
+                </span>
+
+            </div>
+
+
+            <form
+                method="POST"
+                action="{{ url_for('advance_date') }}"
+                class="flex items-center space-x-2"
+            >
+
+                <span class="text-xs text-amber-800/70">
+                    Time Machine:
+                </span>
+
+                <input
+                    type="number"
+                    name="days"
+                    value="1"
+                    min="1"
+                    class="w-16 border border-amber-200 rounded-lg px-2 py-1 text-xs text-center bg-white"
+                >
+
+                <button
+                    type="submit"
+                    class="bg-amber-700 text-white text-xs px-3 py-1.5 rounded-lg hover:bg-amber-800 transition font-medium"
+                >
+                    Skip Days
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- Stats -->
+
+        <div class="grid grid-cols-3 gap-3 text-center">
+
+            <div class="bg-amber-50/30 p-3 rounded-2xl border border-amber-100">
+
+                <div class="text-xs text-amber-800/70">
+                    Due Today
+                </div>
+
+                <div class="text-xl font-bold text-amber-900">
+                    {{ due_count }}
+                </div>
+
+            </div>
+
+
+            <div class="bg-amber-50/30 p-3 rounded-2xl border border-amber-100">
+
+                <div class="text-xs text-amber-800/70">
+                    Total Cards
+                </div>
+
+                <div class="text-xl font-bold text-amber-900">
+                    {{ total_cards }}
+                </div>
+
+            </div>
+
+
+            <div class="bg-amber-50/30 p-3 rounded-2xl border border-amber-100">
+
+                <div class="text-xs text-amber-800/70">
+                    Max Progress
+                </div>
+
+                <div class="text-xl font-bold text-emerald-700">
+                   Box {{ max_box }}
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- Review -->
+
+        <div class="border-2 border-amber-100 rounded-2xl p-6 bg-amber-50/20 text-center">
+
+            {% if due_count > 0 %}
+
+                <h2 class="text-lg font-bold text-amber-900">
+                    Ready to Review?
+                </h2>
+
+                <p class="text-sm text-amber-800/70 mt-2">
+                    You have {{ due_count }} card{% if due_count != 1 %}s{% endif %}
+                    due.
+                </p>
+
+                <a
+                    href="{{ url_for('review') }}"
+                    class="inline-block mt-5 bg-amber-900 text-white px-6 py-3 rounded-xl hover:bg-amber-950 transition font-medium"
+                >
+                    Start Review
+                </a>
+
+            {% else %}
+
+                <h2 class="text-lg font-bold text-amber-900">
+                    All caught up!
+                </h2>
+
+                <p class="text-sm text-amber-800/70 mt-2">
+                    No cards are due today.
+                </p>
+
+                <p class="text-xs text-amber-800/60 mt-2">
+                    Use the Time Machine above to demonstrate future reviews.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+        <!-- Memory System -->
+
+        <div class="border border-amber-100 rounded-2xl p-4 bg-amber-50/20">
+
+            <div class="text-center mb-3">
+
+                <h2 class="text-sm font-bold text-amber-900">
+                    Memory System
+                </h2>
+
+                <p class="text-xs text-amber-800/60 mt-1">
+                    Stronger recall moves a verse into longer review intervals.
+                </p>
+
+            </div>
+
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
+
+                <div class="bg-white border border-amber-100 rounded-xl p-2">
+                    <div class="text-xs text-amber-800/60">Box 0</div>
+                    <div class="text-sm font-bold text-amber-900">Today</div>
+                </div>
+
+                <div class="bg-white border border-amber-100 rounded-xl p-2">
+                    <div class="text-xs text-amber-800/60">Box 1</div>
+                    <div class="text-sm font-bold text-amber-900">1 day</div>
+                </div>
+
+                <div class="bg-white border border-amber-100 rounded-xl p-2">
+                    <div class="text-xs text-amber-800/60">Box 2</div>
+                    <div class="text-sm font-bold text-amber-900">3 days</div>
+                </div>
+
+                <div class="bg-white border border-amber-100 rounded-xl p-2">
+                    <div class="text-xs text-amber-800/60">Box 3</div>
+                    <div class="text-sm font-bold text-amber-900">7 days</div>
+                </div>
+
+                <div class="bg-white border border-amber-100 rounded-xl p-2">
+                    <div class="text-xs text-amber-800/60">Box 4</div>
+                    <div class="text-sm font-bold text-amber-900">21 days</div>
+                </div>
+
+                <div class="bg-white border border-amber-100 rounded-xl p-2">
+                    <div class="text-xs text-amber-800/60">Box 5</div>
+                    <div class="text-sm font-bold text-amber-900">60 days</div>
+                </div>
+
+            </div>
+
+        </div>
+        <!-- Footer -->
+
+        <div class="text-center text-xs text-amber-800/60">
+
+            32 cards · 8 Scripture references ·
+            English · 中文 · العربية · हिन्दी
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Review · Scripture Memory Trainer</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+</head>
+
+
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <div class="max-w-2xl w-full bg-white rounded-3xl shadow-xl p-8 space-y-6 border-2 border-amber-200">
+
+
+        <!-- Header -->
+
+        <div class="flex justify-between items-center">
+
+            <div>
+
+                <p class="text-xs text-amber-700/70">
+                    Review date
+                </p>
+
+                <p class="font-bold text-amber-900">
+                    {{ current_date.strftime("%Y-%m-%d") }}
+                </p>
+
+            </div>
+
+
+            {% if card %}
+
+            <div class="bg-amber-100 text-amber-900 px-4 py-2 rounded-full text-sm font-bold">
+
+                Box {{ card.box }}
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+
+        {% if card %}
+
+
+        <!-- Scripture reference -->
+
+        <div class="text-center border-b border-amber-100 pb-5">
+
+            <p class="text-xs uppercase tracking-widest text-amber-700 font-semibold">
+                Scripture Reference
+            </p>
+
+            <h1 class="text-2xl font-bold text-amber-900 mt-1">
+                {{ card.reference }}
+            </h1>
+
+            <p class="text-sm text-amber-700 mt-1">
+                {% if card.language == "en" %}
+                    English
+                {% elif card.language == "zh" %}
+                    中文 · Chinese
+                {% elif card.language == "ar" %}
+                    العربية · Arabic
+                {% elif card.language == "hi" %}
+                    हिन्दी · Hindi
+                {% endif %}
+            </p>
+
+        </div>
+
+
+        <!-- Scripture -->
+
+        <div
+            class="bg-amber-50/40 border border-amber-100 rounded-2xl p-5"
+            {% if card.direction == "rtl" %}
+                dir="rtl"
+            {% else %}
+                dir="ltr"
+            {% endif %}
+        >
+
+            <p class="text-xs text-amber-700/60 mb-3"
+               {% if card.direction == "rtl" %}dir="rtl"{% endif %}>
+                Scripture
+            </p>
+
+            <p class="scripture-text text-amber-950"
+               {% if card.direction == "rtl" %}dir="rtl"{% endif %}>
+
+                {{ card.text }}
+
+            </p>
+
+        </div>
+
+
+        <!-- Answer -->
+
+        <form
+            method="POST"
+            action="{{ url_for('check') }}"
+            class="space-y-3"
+        >
+
+            <input
+                type="hidden"
+                name="card_id"
+                value="{{ card.card_id }}"
+            >
+
+
+            <label class="block text-sm font-bold text-amber-900">
+
+                Type the verse from memory:
+
+            </label>
+
+
+            <textarea
+                name="answer"
+                class="w-full border border-amber-200 rounded-2xl p-4 bg-white focus:outline-none focus:ring-2 focus:ring-amber-400"
+                placeholder="Type your answer here..."
+                {% if card.direction == "rtl" %}
+                    dir="rtl"
+                {% else %}
+                    dir="ltr"
+                {% endif %}
+            >{{ answer if answer else "" }}</textarea>
+
+
+            <button
+                type="submit"
+                class="w-full bg-amber-900 text-white py-3 rounded-xl hover:bg-amber-950 transition font-semibold"
+            >
+                Check Answer
+            </button>
+
+        </form>
+
+
+        <!-- Answer feedback -->
+
+        {% if result %}
+
+        <div class="rounded-2xl border p-4
+            {% if result.status == 'correct' %}
+                bg-emerald-50 border-emerald-200 text-emerald-800
+            {% elif result.status == 'partial' %}
+                bg-amber-50 border-amber-200 text-amber-900
+            {% else %}
+                bg-rose-50 border-rose-200 text-rose-800
+            {% endif %}
+        ">
+
+            <div class="font-bold text-lg">
+
+                {% if result.status == "correct" %}
+                    ✓ Correct
+                {% elif result.status == "partial" %}
+                    ~ Partial
+                {% else %}
+                    ✕ Incorrect
+                {% endif %}
+
+            </div>
+
+
+            {% if result.status == "correct" %}
+
+                <p class="text-sm mt-1">
+                    Your answer matches after normalization.
+                </p>
+
+            {% elif card.language == "zh" %}
+
+                <p class="text-sm mt-1">
+                    {{ result.mismatches }} character difference{% if result.mismatches != 1 %}s{% endif %}.
+                </p>
+
+            {% else %}
+
+                <p class="text-sm mt-1">
+                    {{ result.matched }} word{% if result.matched != 1 %}s{% endif %}
+                    matched.
+                </p>
+
+
+                {% if result.mismatch_positions %}
+
+                    <p class="text-sm mt-1">
+                        Mismatch position{% if result.mismatch_positions|length != 1 %}s{% endif %}:
+                        {{ result.mismatch_positions|join(", ") }}
+                    </p>
+
+                {% endif %}
+
+
+                {% if result.missing_start %}
+
+                    <p class="text-sm mt-1">
+                        Missing words starting from position
+                        {{ result.missing_start }}.
+                    </p>
+
+                {% endif %}
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- Grading -->
+
+        <div class="space-y-3">
+
+            <p class="text-center text-sm font-bold text-amber-900">
+                How well did you remember it?
+            </p>
+
+
+            <form
+                method="POST"
+                action="{{ url_for('grade') }}"
+                class="grid grid-cols-2 sm:grid-cols-4 gap-2"
+            >
+
+                <input
+                    type="hidden"
+                    name="card_id"
+                    value="{{ card.card_id }}"
+                >
+
+
+                <button
+                    name="grade"
+                    value="again"
+                    class="bg-rose-50 text-rose-800 border border-rose-200 py-3 rounded-xl font-semibold hover:bg-rose-100 transition"
+                >
+                    Again
+                    <span class="block text-xs font-normal">
+                        Reset
+                    </span>
+                </button>
+
+
+                <button
+                    name="grade"
+                    value="hard"
+                    class="bg-amber-50 text-amber-800 border border-amber-200 py-3 rounded-xl font-semibold hover:bg-amber-100 transition"
+                >
+                    Hard
+                    <span class="block text-xs font-normal">
+                        Same box
+                    </span>
+                </button>
+
+
+                <button
+                    name="grade"
+                    value="good"
+                    class="bg-emerald-50 text-emerald-800 border border-emerald-200 py-3 rounded-xl font-semibold hover:bg-emerald-100 transition"
+                >
+                    Good
+                    <span class="block text-xs font-normal">
+                        +1 box
+                    </span>
+                </button>
+
+
+                <button
+                    name="grade"
+                    value="easy"
+                    class="bg-blue-50 text-blue-800 border border-blue-200 py-3 rounded-xl font-semibold hover:bg-blue-100 transition"
+                >
+                    Easy
+                    <span class="block text-xs font-normal">
+                        +2 boxes
+                    </span>
+                </button>
+
+            </form>
+
+        </div>
+
+
+        {% else %}
+
+
+        <!-- Nothing due -->
+
+        <div class="text-center py-10">
+
+            <div class="text-5xl mb-4">
+                ✓
+            </div>
+
+            <h1 class="text-2xl font-bold text-amber-900">
+                All caught up!
+            </h1>
+
+            <p class="text-sm text-amber-700/70 mt-2">
+                There are no cards due on
+                {{ current_date.strftime("%Y-%m-%d") }}.
+            </p>
+
+            <a
+                href="{{ url_for('index') }}"
+                class="inline-block mt-5 bg-amber-900 text-white px-6 py-3 rounded-xl"
+            >
+                Back to Dashboard
+            </a>
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- Navigation -->
+
+        <div class="text-center pt-2">
+
+            <a
+                href="{{ url_for('index') }}"
+                class="text-sm text-amber-700 hover:text-amber-900"
+            >
+                ← Dashboard
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>
+

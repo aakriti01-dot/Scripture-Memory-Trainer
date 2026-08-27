@@ -1,0 +1,24 @@
+:root {
+    --parchment: #FDFBF7;
+    --sepia-dark: #4A3B32;
+    --accent-gold: #C5A059;
+}
+
+body {
+    background-color: var(--parchment);
+    color: var(--sepia-dark);
+    font-family: Georgia, serif;
+}
+
+textarea {
+    min-height: 180px;
+}
+
+.scripture-text {
+    line-height: 2;
+    font-size: 1.15rem;
+}
+.rtl {
+    direction: rtl;
+    text-align: right;
+}
