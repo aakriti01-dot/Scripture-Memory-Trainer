@@ -2,7 +2,13 @@
 
 A multilingual Scripture memorization tool built for the **Frontier Commons Innovation Fellowship — Build Lane, Option B**.
 
-The goal of the project is to provide a small, working prototype that lets someone practice Scripture from memory every day while using a spaced-repetition system to determine when each verse should be reviewed again.
+The goal of this project is to provide a small, working prototype that lets someone practice Scripture from memory every day while using a spaced-repetition system to determine when each verse should be reviewed again.
+
+## Live Demo
+
+**Live application:** https://scripture-memory-trainer.onrender.com
+
+**GitHub repository:** https://github.com/aakriti01-dot/Scripture-Memory-Trainer
 
 ## Overview
 
@@ -54,7 +60,7 @@ The trainer:
 
 ### Multilingual Answer Checking
 
-The answer checker follows the challenge's normalization rules.
+The answer checker follows the normalization rules provided in the challenge specification.
 
 For English, Arabic, and Hindi it:
 
@@ -62,8 +68,8 @@ For English, Arabic, and Hindi it:
 * Trims leading and trailing whitespace.
 * Collapses repeated whitespace.
 * Removes punctuation.
-* Reports matching words and mismatch positions.
-* Reports where a missing tail begins.
+* Reports mismatch positions.
+* Reports where a missing answer tail begins.
 
 For Arabic it additionally supports:
 
@@ -91,7 +97,7 @@ This makes it possible to demonstrate the spaced-repetition schedule immediately
 
 The project contains **32 cards** covering **8 Scripture references** in four languages.
 
-The supplied challenge data is used directly rather than sourcing alternative translations.
+The supplied challenge data is used directly rather than sourcing alternative translations. No external Scripture sourcing was required because the complete text was supplied in the challenge workbook.
 
 The translations are:
 
@@ -145,6 +151,7 @@ The tests cover cases including:
 * **Tailwind CSS**
 * **pytest**
 * **Git / GitHub**
+* **Render** for deployment
 
 ## Running Locally
 
@@ -206,6 +213,14 @@ I prioritized the scheduling rules and multilingual answer checking because they
 
 Another important decision was treating the supplied rules as the source of truth instead of making the answer checker more permissive. For example, simplified and traditional Chinese are deliberately not normalized into one another because the specification explicitly says they are not equivalent.
 
+## Spec Discrepancy
+
+While testing the partial-credit answer checking, I found a discrepancy in the supplied correctness table for Matthew 28:19.
+
+The expected-answer table lists the mismatch involving **“Father's”** at position 16. However, when the supplied verse is tokenized according to the stated rule — splitting on whitespace after normalization — **“Father” appears at position 15**.
+
+I followed the stated tokenization rule rather than hard-coding the expected position from the correctness table. This keeps the implementation consistent with the written specification and avoids introducing a special case solely to match one expected result.
+
 ## One Thing I Know Is Hacky
 
 The current prototype stores review state in the Flask session. This is sufficient for demonstrating the application's behavior, but it would not be an appropriate persistence model for a production application with multiple users or long-term progress.
@@ -214,11 +229,19 @@ A production version would use persistent storage, likely with a database and us
 
 ## Time Spent
 
-Approximately 2 hours and 15–17 minutes of active work, including understanding the specification, planning the implementation, designing the interface, coding, debugging, and testing.
+Approximately **2 hours and 15–17 minutes** of active work.
+
+This included time spent understanding the specification, planning the implementation, designing the interface, coding, debugging, testing, and deploying the application.
+
+I also spent some time carefully reading and interpreting the rules before implementation because I wanted to understand the expected behavior rather than simply start coding immediately.
 
 ## How I Used AI
 
-I used AI as an iterative development partner for debugging, exploring implementation approaches, reasoning through edge cases in the scheduling and multilingual answer-checking rules, and developing test cases. I handled the product and interface design myself, including the layout, visual style, user flow, and how the memory system and review feedback are presented; I used AI when I needed help translating specific technical ideas into code or investigating unexpected behavior. Throughout the project, I treated the Frontier Commons specification and correctness requirements as the source of truth, testing and reviewing suggestions against them and changing or rejecting anything that did not match the required behavior.
+I used AI as an iterative development partner for debugging, exploring implementation approaches, reasoning through edge cases in the scheduling and multilingual answer-checking rules, and developing test cases.
+
+I handled the product and interface design myself, including the layout, visual style, user flow, memory-system presentation, and review feedback. I used AI when I needed help translating specific technical ideas into code, investigating unexpected behavior, or thinking through edge cases.
+
+Throughout the project, I treated the Frontier Commons specification and correctness requirements as the source of truth. I tested and reviewed AI suggestions against those requirements and changed or rejected suggestions when they did not match the required behavior.
 
 ## Future Improvements
 
@@ -230,7 +253,6 @@ If I continued developing the project beyond the challenge prototype, I would co
 * Better accessibility support
 * More detailed learning analytics
 * A larger Scripture library
-* Deployment with production configuration
+* Improved production configuration and monitoring
 
 These were intentionally left outside the current prototype so that the core challenge requirements remained the priority.
-
