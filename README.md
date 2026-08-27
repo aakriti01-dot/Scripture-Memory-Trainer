@@ -217,7 +217,7 @@ Another important decision was treating the supplied rules as the source of trut
 
 While testing the partial-credit answer checking, I found a discrepancy in the supplied correctness table for Matthew 28:19.
 
-The expected-answer table lists the mismatch involving **“Father's”** at position 16. However, when the supplied verse is tokenized according to the stated rule — splitting on whitespace after normalization — **“Father” appears at position 15**.
+The expected-answer table lists the mismatch involving **“Father's”** at position 16. However, when the supplied verse is tokenized according to the stated rule splitting on whitespace after normalization **“Father” appears at position 15**.
 
 I followed the stated tokenization rule rather than hard-coding the expected position from the correctness table. This keeps the implementation consistent with the written specification and avoids introducing a special case solely to match one expected result.
 
